@@ -23,6 +23,11 @@ class Stopped(RuntimeError):
     """The run cannot go on. The message says why."""
 
 
+def _spent(store: Store, name: str) -> float:
+    """What counts toward the daily limit. A person starts a rehearsal, so it does not."""
+    return store.spent(name, leave_out="rehearse")
+
+
 def scan(name: str, brand: Brand, store: Store, tell: Tell) -> int:
     """Hear what is new and label it. Return how many signals are worth reading."""
     found, errors, cost = sense.collect(brand)
@@ -80,7 +85,7 @@ def reason(name: str, brand: Brand, store: Store, tell: Tell) -> tuple[Read, lis
     prompt = json.dumps(packet, ensure_ascii=False)
     notes = ""
     for attempt in range(1, TRIES + 1):
-        left = brand.daily_budget - store.spent(name)
+        left = brand.daily_budget - _spent(store, name)
         if left <= 0:
             raise Stopped("The daily budget ran out while thinking.")
         read, cost = think.ask(
@@ -142,7 +147,7 @@ def _alone(home: Path, name: str):
 def run(name: str, brand: Brand, store: Store, home: Path, tell: Tell) -> None:
     """One heartbeat. Quiet unless something matters, and never quiet about a failure."""
     with _alone(home, name):
-        if (spent := store.spent(name)) >= brand.daily_budget:
+        if (spent := _spent(store, name)) >= brand.daily_budget:
             raise Stopped(f"${spent:.2f} spent in a day; the limit is ${brand.daily_budget:.2f}.")
         failed = []
         for step in (

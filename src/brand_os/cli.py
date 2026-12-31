@@ -13,7 +13,7 @@ import typer
 import yaml
 from pydantic import ValidationError
 
-from brand_os import brain, reach, report, think
+from brand_os import brain, reach, rehearse, report, think
 from brand_os.models import Brand, Read, load_brand, now
 from brand_os.store import Store, StoreError
 
@@ -118,6 +118,62 @@ def work(brand: BrandName) -> None:
         _fail(str(error))
     for job in store.jobs(brand):
         typer.echo(f"{job.move_id}  {job.status:<8} {job.kind:<9} {job.owner}  {job.path or ''}")
+
+
+# Before a big decision
+
+
+@app.command("rehearse")
+def rehearse_move(
+    move_id: MoveId,
+    option: Annotated[int | None, typer.Option(help="Option number, if not the pick")] = None,
+    rounds: Annotated[int, typer.Option(help="How many periods to act out")] = 4,
+    horizon: Annotated[str, typer.Option(help="How far ahead to look")] = "1 year",
+    event: Annotated[str | None, typer.Option(help="Replay the last one with this added")] = None,
+    at: Annotated[int, typer.Option(help="The round the event lands in")] = 2,
+) -> None:
+    """Act a move out with invented players. Takes minutes, and changes no belief."""
+    store = _store()
+    try:
+        move = store.move(move_id)
+        config = _brand(move.brand)
+        if event:
+            show = rehearse.rewind(rehearse.load(move_id, _home()), at)
+        else:
+            chosen = move.recommended if option is None else option - 1
+            _note("Casting the players...")
+            show = rehearse.cast(move.brand, config, move, chosen, rounds, horizon)
+        try:
+            rehearse.play(show, config, move, _note, event)
+        finally:
+            store.spend(move.brand, "rehearse", show.micro)
+    except (StoreError, rehearse.RehearsalError, think.ThinkError) as error:
+        _fail(str(error))
+    page = rehearse.save(show, _home())
+    typer.echo(report.render_rehearsal(show))
+    _note(f"\nReplay: {page}\nPlayers: {'; '.join(f'{p.id} {p.name}' for p in show.players)}")
+    _note(f"Cost: ${show.micro / 1e6:.2f} at list price")
+
+
+@app.command()
+def question(
+    move_id: MoveId,
+    player: Annotated[str, typer.Argument(help="Player id or part of a name")],
+    text: Annotated[str, typer.Argument(help="For example: 'Why did you walk away?'")],
+    number: Annotated[int | None, typer.Option(help="Which rehearsal, if not the last")] = None,
+) -> None:
+    """Ask a player in a rehearsal what they did and why."""
+    store = _store()
+    try:
+        move = store.move(move_id)
+        show = rehearse.load(move_id, _home(), number)
+        found = rehearse.question(show, player, text, _brand(move.brand), move)
+    except (StoreError, rehearse.RehearsalError, think.ThinkError) as error:
+        _fail(str(error))
+    who, reply, micro = found
+    store.spend(move.brand, "rehearse", micro)
+    typer.echo(f"{who.name} (invented): {reply.answer}\n")
+    typer.echo(f"What would have changed it: {reply.would_change_my_mind}")
 
 
 # By hand, for an agent that does the thinking itself

@@ -235,8 +235,8 @@ class Store:
             values = (brand, now().isoformat(), what, micro)
             db.execute("INSERT INTO costs VALUES (?, ?, ?, ?)", values)
 
-    def spent(self, brand: str, days: int = 1) -> float:
-        """Dollars spent recently."""
+    def spent(self, brand: str, days: int = 1, leave_out: str = "") -> float:
+        """Dollars spent recently, leaving out one kind of cost if asked."""
         since = (now() - timedelta(days=days)).isoformat()
-        sql = "SELECT COALESCE(SUM(micro), 0) FROM costs WHERE brand = ? AND at > ?"
-        return self._rows(sql, brand, since)[0][0] / 1e6
+        sql = "SELECT COALESCE(SUM(micro), 0) FROM costs WHERE brand = ? AND at > ? AND what != ?"
+        return self._rows(sql, brand, since, leave_out)[0][0] / 1e6

@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import json
 from collections import Counter
+from importlib.resources import files
+from typing import TYPE_CHECKING
 
 from brand_os.models import Belief, Brand, Move, Read, Signal, Weight
+
+if TYPE_CHECKING:
+    from brand_os.rehearse import Rehearsal
 
 HISTORY = 20
 MOST_SIGNALS = 30  # In one brief; the strongest come first
@@ -165,3 +171,49 @@ def brief(
         "signals_filtered_out": skipped,
         "signals_not_shown": max(0, len(ranked) - MOST_SIGNALS),
     }
+
+
+# Rehearsals
+
+ORDERS = {1: "First, what happens", 2: "Second, how others respond", 3: "Third, the new normal"}
+
+
+def render_rehearsal(show: Rehearsal) -> str:
+    told, happened = show.lessons, {e.id: e.what for r in show.rounds for e in r.events}
+    happened[show.opening.id] = show.opening.what
+    lines = [
+        f"## Rehearsal: {show.action}",
+        "> **Invented, not evidence.** The players speak for nobody real, and this is one way it "
+        "could go.",
+        "",
+        told.story,
+        "",
+    ]
+    if told.turning_point:
+        lines += [f"**Turning point.** {happened[told.turning_point]}", ""]
+    lines += [f"**Nobody planned.** {told.surprise}", ""]
+    for order, title in ORDERS.items():
+        found = [e for e in told.effects if e.order == order]
+        if found:
+            lines += [f"**{title}**"]
+            lines += [f"- {e.what} {e.because} *Watch for:* {e.first_sign}" for e in found]
+            lines += [""]
+    lines += [f"**Change the plan.** {told.change}", "", f"**Ask first.** {told.ask_first}"]
+    if show.notes:
+        lines += ["", *[f"> **Check:** {note}" for note in show.notes]]
+    return "\n".join(lines)
+
+
+def replay(show: Rehearsal) -> str:
+    page = files("brand_os").joinpath("rehearsal.html").read_text()
+    keep = {"id", "name", "wants", "fears", "secret"}
+    content = {
+        "move": show.action,
+        "story": show.lessons.story,
+        "turning": show.lessons.turning_point,
+        "opening": show.opening.model_dump(),
+        "rounds": [r.model_dump() for r in show.rounds],
+        "players": [p.model_dump(include=keep) for p in show.players],
+    }
+    # "<" is escaped so nothing a model wrote can close the script tag
+    return page.replace("__DATA__", json.dumps(content, ensure_ascii=False).replace("<", "\\u003c"))

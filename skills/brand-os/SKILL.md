@@ -27,6 +27,13 @@ Use this when the owner wants to work through it together.
 3. `brandos submit BRAND read.json`. If it is refused, fix the reasoning or drop the item. Do not
    hunt for wording that passes.
 
+## Before a big move
+
+If the owner wants to see how a move might play out, `brandos rehearse ID` acts it out with invented
+players in a couple of minutes, for about $0.60. Give them the change to the plan and who to ask
+first. `--event "..."` replays it with a surprise, and `brandos question ID PLAYER "..."` asks a
+player why. Never cite a rehearsal as evidence or use it to shift a belief.
+
 ## Limits
 
 - Only the owner decides. A yes approves the move and a draft. It does not authorize sending,

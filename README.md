@@ -56,8 +56,21 @@ its forecast came true: answer `happened` or `didnt`, then how the move went, fo
 | `moves BRAND`, `show ID` | See every open move, or one in full |
 | `beliefs BRAND`, `believe BRAND BELIEF 0.4 --why` | See the bets, or overrule one |
 | `decide`, `review` | Record a decision or result without a message |
+| `rehearse ID` | Act a move out with invented players before you decide |
+| `question ID PLAYER "..."` | Ask one of those players why they did it |
 | `stats BRAND` | See whether it is changing decisions, and what it costs |
 | `scan`, `brief`, `guide`, `submit` | Let your own agent do the thinking. See [the skill](skills/brand-os/SKILL.md) |
+
+## Rehearse a big move
+
+`brandos rehearse ID` casts the brand, its customers and the people who could block or gain from a
+move, then lets them act it out in rounds. Each knows only what has reached them. You get the
+first, second and third effects, one change to the plan, who to ask first, and a page that replays
+it. Add `--event "a rival cuts its price"` to see it go another way.
+
+It is invented, not evidence. It is saved apart from the record and cannot change a belief, a move or
+the brief. It takes a couple of minutes, runs only when you ask, and does not count toward
+`daily_budget`. The idea began with [MiroFish](https://github.com/666ghj/MiroFish).
 
 ## Turning it on
 

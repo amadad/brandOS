@@ -11,6 +11,7 @@ a brand's behalf. To judge a brand's news by hand, use `skills/brand-os`.
 | `jev.py` | Every question Jev answers, and the thresholds |
 | `think.py`, `thinking.md` | Claude Code calls with no tools; how to think; simulated customers |
 | `judge.py` | The rules a Read must pass, and the flags |
+| `rehearse.py` | Acting a move out with invented players. Never touches the record |
 | `work.py` | Drafting documents, designs and vendor lists |
 | `reach.py` | Messages out and answers back |
 | `store.py` | SQLite record |
