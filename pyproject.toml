@@ -1,7 +1,7 @@
 [project]
 name = "brand-os"
-version = "0.3.0"
-description = "Know when a brand's strategy stops being true"
+version = "0.4.0"
+description = "An agent that watches the world for a brand and lines up what to do next"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}

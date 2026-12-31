@@ -29,10 +29,38 @@ owners:
   Founder: positioning, partnerships and pricing
   Marketing: content, launches and community
 
-# News searches, about $0.001 each. Cover rivals, buyers, rules and culture.
-searches:
-  - developer tools pricing change
-  - engineering teams leaving all-in-one platforms
+# What to listen to. Only news is required. Each line costs about $0.001 a run or less.
+watch:
+  news:
+    - developer tools pricing change
+    - engineering teams leaving all-in-one platforms
+  talk: # Subreddits, and what to search for in each
+    ExperiencedDevs: all-in-one platform
+  ads: # Facebook and Instagram
+    - developer platform
+  reviews: # trustpilot:site or appstore:number
+    A rival: trustpilot:www.example.com
+  demand: # Google searches; heard only when interest changes by 30% or more
+    - offline developer tools
+  prices: # US stock or fund symbols, such as FXE for the euro; heard at 5% or more
+    Euro: FXE
+
+# The moments customers go through. News is matched to these, to find the ones nobody watches.
+journey:
+  fed-up: A team lead decides the current platform costs too much or does too much
+  trial: Engineers try a new tool on a real project
+  renewal: Someone has to justify paying for another year
+
+# Simulated customers. They react to every move before you see it. This is not research.
+people:
+  Priya: Leads eight engineers, pays for tools from a small budget and hates migrations.
+  Sam: A senior engineer who often works offline and distrusts marketing.
+
+# Private facts the drafts may use, such as costs, suppliers and limits.
+facts:
+  - Two people can work on launches
 
 max_moves_per_week: 3
 lookback_days: 14
+daily_budget: 1.00 # Dollars. An unattended run stops here
+live: false # Messages stay in the outbox until this is true

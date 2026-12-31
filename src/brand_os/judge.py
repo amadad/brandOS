@@ -9,6 +9,7 @@ from brand_os.models import Belief, Brand, Citation, Move, Read, Signal
 
 MIN_QUOTE = 20
 MAX_SHIFT = 0.15  # One week of news should rarely overturn a belief
+MAX_SHIFT_ONE_SOURCE = 0.05
 CLOSE_CALL = 0.25
 
 
@@ -51,8 +52,14 @@ def structure(
         size = abs(shift.to - beliefs[shift.belief].confidence)
         if size < 0.01:
             found.append(f"{where} does not change the belief")
-        if size > MAX_SHIFT + 1e-9:
-            found.append(f"{where} moves {size:.2f}; at most {MAX_SHIFT} in one read")
+        sources = {signals[c.signal_id].source for c in shift.citations if c.signal_id in signals}
+        limit, basis = (
+            (MAX_SHIFT, "in one read")
+            if len(sources) > 1
+            else (MAX_SHIFT_ONE_SOURCE, "on a single source")
+        )
+        if size > limit + 1e-9:
+            found.append(f"{where} moves {size:.2f}; at most {limit} {basis}")
     for i, move in enumerate(read.moves):
         where = f"moves[{i}]"
         found += [f"{where} {p}" for p in _check_quotes(move.citations, signals)]

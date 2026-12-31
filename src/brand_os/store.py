@@ -7,7 +7,18 @@ from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from brand_os.models import Belief, Brand, Move, Outcome, Read, Signal, Status, now
+from brand_os.models import (
+    Belief,
+    Brand,
+    Job,
+    Message,
+    Move,
+    Outcome,
+    Read,
+    Signal,
+    Status,
+    now,
+)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS signals (
@@ -23,6 +34,16 @@ CREATE TABLE IF NOT EXISTS reads (
 );
 CREATE TABLE IF NOT EXISTS moves (
     id TEXT PRIMARY KEY, brand TEXT NOT NULL, created_at TEXT NOT NULL, data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS jobs (
+    move_id TEXT PRIMARY KEY, brand TEXT NOT NULL, data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS messages (
+    brand TEXT NOT NULL, key TEXT NOT NULL, at TEXT NOT NULL, data TEXT NOT NULL,
+    PRIMARY KEY (brand, key)
+);
+CREATE TABLE IF NOT EXISTS costs (
+    brand TEXT NOT NULL, at TEXT NOT NULL, what TEXT NOT NULL, micro INTEGER NOT NULL
 );
 """
 
@@ -156,7 +177,14 @@ class Store:
             raise StoreError(f"Move {move_id} was already {move.status}.")
         move.status, move.reason, move.already_known = status, reason, already_known
         move.decided_at = now()
-        return self._save(move)
+        job = Job(move_id=move.id, brand=move.brand, owner=move.owner, kind=move.work)
+        wanted = status != "declined" and not move.options[move.recommended].is_wait
+        with closing(self._connect()) as db, db:
+            db.execute("UPDATE moves SET data = ? WHERE id = ?", (move.model_dump_json(), move.id))
+            if wanted:
+                values = (job.move_id, job.brand, job.model_dump_json())
+                db.execute("INSERT INTO jobs VALUES (?, ?, ?)", values)
+        return move
 
     def review(self, move_id: str, outcome: Outcome, came_true: bool, happened: str) -> Move:
         move = self.move(move_id)
@@ -165,3 +193,50 @@ class Store:
         move.outcome, move.forecast_came_true, move.happened = outcome, came_true, happened
         move.reviewed_at = now()
         return self._save(move)
+
+    # Work
+
+    def jobs(self, brand: str) -> list[Job]:
+        rows = self._rows("SELECT data FROM jobs WHERE brand = ? ORDER BY rowid", brand)
+        return [Job.model_validate_json(row[0]) for row in rows]
+
+    def save_job(self, job: Job) -> None:
+        with closing(self._connect()) as db, db:
+            values = (job.model_dump_json(), job.move_id)
+            db.execute("UPDATE jobs SET data = ? WHERE move_id = ?", values)
+
+    # Messages
+
+    def say(self, brand: str, key: str, owner: str, text: str) -> None:
+        """Queue a message once. Saying it again changes nothing."""
+        message = Message(key=key, owner=owner, text=text)
+        with closing(self._connect()) as db, db:
+            db.execute(
+                "INSERT OR IGNORE INTO messages VALUES (?, ?, ?, ?)",
+                (brand, key, now().isoformat(), message.model_dump_json()),
+            )
+
+    def messages(self, brand: str) -> list[Message]:
+        rows = self._rows("SELECT data FROM messages WHERE brand = ? ORDER BY rowid", brand)
+        return [Message.model_validate_json(row[0]) for row in rows]
+
+    def mark_sent(self, brand: str, message: Message) -> None:
+        done = message.model_copy(update={"sent": True})
+        with closing(self._connect()) as db, db:
+            db.execute(
+                "UPDATE messages SET data = ? WHERE brand = ? AND key = ?",
+                (done.model_dump_json(), brand, message.key),
+            )
+
+    # Costs
+
+    def spend(self, brand: str, what: str, micro: int) -> None:
+        with closing(self._connect()) as db, db:
+            values = (brand, now().isoformat(), what, micro)
+            db.execute("INSERT INTO costs VALUES (?, ?, ?, ?)", values)
+
+    def spent(self, brand: str, days: int = 1) -> float:
+        """Dollars spent recently."""
+        since = (now() - timedelta(days=days)).isoformat()
+        sql = "SELECT COALESCE(SUM(micro), 0) FROM costs WHERE brand = ? AND at > ?"
+        return self._rows(sql, brand, since)[0][0] / 1e6

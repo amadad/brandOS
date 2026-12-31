@@ -7,6 +7,7 @@ from collections import Counter
 from brand_os.models import Belief, Brand, Move, Read, Signal, Weight
 
 HISTORY = 20
+MOST_SIGNALS = 30  # In one brief; the strongest come first
 
 
 def _day(value) -> str:
@@ -35,6 +36,13 @@ def _row(i: int, move: Move, weight: Weight) -> str:
     )
 
 
+def _reactions(move: Move) -> list[str]:
+    if not move.reactions:
+        return []
+    lines = [f"- {r.who} ({r.effect}): {r.says}" for r in move.reactions]
+    return ["**Simulated customers.** Imagined, not research.", *lines, ""]
+
+
 def render(move: Move, evidence: dict[str, Signal], claim: str) -> str:
     lines = [
         f"## {move.title}",
@@ -60,10 +68,11 @@ def render(move: Move, evidence: dict[str, Signal], claim: str) -> str:
         "",
         f"**The case against.** {move.against}",
         "",
+        *_reactions(move),
         f"**Forecast.** {move.forecast.probability:.0%} by {_day(move.review_on)}: "
         f"{move.forecast.claim}",
         "",
-        f"**Ready to go if yes.** {move.handoff}",
+        f"**If yes, {move.owner} gets a draft {move.work}.** {move.handoff}",
         "",
         "**Sources**",
         *[_source(evidence[c.signal_id], c.quote) for c in move.citations],
@@ -78,6 +87,8 @@ def render(move: Move, evidence: dict[str, Signal], claim: str) -> str:
 
 def render_read(read: Read, before: dict[str, Belief]) -> str:
     lines = [f"**The pattern.** {read.pattern}", "", f"**Blind spot.** {read.blind_spot}"]
+    if read.overlooked:
+        lines += ["", f"**Overlooked moment.** {read.overlooked}"]
     if read.shifts:
         lines += ["", "**Changed our mind**"]
         for shift in read.shifts:
@@ -131,15 +142,26 @@ def brief(
     for signal in signals:
         for belief, side in signal.triage.beliefs.items():
             pressure[belief][side].append(signal.id)
+    journey = {
+        place: {"about": about, "signals": []}
+        for place, about in (brand.journey | {"gap": "Fits none of these"}).items()
+    }
+    for signal in signals:
+        if (place := signal.triage.touchpoint) in journey:
+            journey[place]["signals"].append(signal.id)
     ranked = sorted(signals, key=lambda s: s.triage.fit * s.triage.fresh, reverse=True)
     return {
         "as_of": as_of,
         "brand": brand.criteria() | {"owners": brand.owners},
         "beliefs": {i: b.model_dump() | pressure[i] for i, b in beliefs.items()},
         "belief_log": log[-HISTORY:],
+        "journey": journey,
+        "customers": brand.people,
+        "facts": brand.facts,
         "past_moves": [_past(m) for m in history[:HISTORY]],
         "track_record": scorecard(history),
         "room_for_moves": room,
-        "signals": [s.model_dump(mode="json") for s in ranked],
+        "signals": [s.model_dump(mode="json") for s in ranked[:MOST_SIGNALS]],
         "signals_filtered_out": skipped,
+        "signals_not_shown": max(0, len(ranked) - MOST_SIGNALS),
     }

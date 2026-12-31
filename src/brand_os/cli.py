@@ -1,9 +1,10 @@
-"""Know when a brand's strategy stops being true."""
+"""An agent that watches the world for a brand and lines up what to do next."""
 
 from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -12,11 +13,9 @@ import typer
 import yaml
 from pydantic import ValidationError
 
-from brand_os import jev, report, sense
-from brand_os.judge import Rejected, judge
+from brand_os import brain, reach, report, think
 from brand_os.models import Brand, Read, load_brand, now
 from brand_os.store import Store, StoreError
-from brand_os.treg import TregError
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 
@@ -45,6 +44,10 @@ def _fail(message: str) -> NoReturn:
     raise typer.Exit(1)
 
 
+def _note(message: str) -> None:
+    typer.echo(message, err=True)
+
+
 def _home() -> Path:
     return Path(os.getenv("BRANDOS_HOME", "~/.brand-os")).expanduser()
 
@@ -63,55 +66,83 @@ def _brand(name: str) -> Brand:
         _fail(f"{path} is not valid.\n{error}")
 
 
-def _claim(move) -> str:
+def _show(store: Store, move) -> str:
     belief = _brand(move.brand).beliefs.get(move.belief)
-    return belief.claim if belief else move.belief
+    claim = belief.claim if belief else move.belief
+    return report.render(move, store.evidence(move), claim)
+
+
+# The loop
+
+
+@app.command()
+def run(brand: BrandName) -> None:
+    """Listen, think, ask and draft, once. Messages wait in the outbox unless live."""
+    config, store = _brand(brand), _store()
+    try:
+        brain.run(brand, config, store, _home(), typer.echo)
+    except (*brain.FAILURES, brain.Stopped) as error:
+        _fail(str(error))
+
+
+@app.command()
+def outbox(brand: BrandName) -> None:
+    """Show messages that have not been sent."""
+    waiting = [m for m in _store().messages(brand) if not m.sent]
+    for message in waiting:
+        typer.echo(f"To {message.owner}:\n{message.text}\n{'-' * 40}")
+    if not waiting:
+        typer.echo("Nothing waiting.")
+
+
+@app.command()
+def answer(
+    brand: BrandName,
+    text: Annotated[str, typer.Argument(help="For example: 'yes' or 'no, wrong quarter'")],
+) -> None:
+    """Record a plain reply to a message."""
+    _brand(brand)
+    try:
+        typer.echo(reach.answer(brand, _store(), text))
+    except reach.AnswerError as error:
+        _fail(str(error))
+
+
+@app.command()
+def work(brand: BrandName) -> None:
+    """Draft whatever has been approved, and list all work."""
+    config, store = _brand(brand), _store()
+    try:
+        brain.prepare(brand, config, store, _home(), _note)
+    except brain.FAILURES as error:
+        _fail(str(error))
+    for job in store.jobs(brand):
+        typer.echo(f"{job.move_id}  {job.status:<8} {job.kind:<9} {job.owner}  {job.path or ''}")
+
+
+# By hand, for an agent that does the thinking itself
 
 
 @app.command()
 def scan(brand: BrandName) -> None:
-    """Find news and triage it. Costs about two cents."""
+    """Listen and filter, without thinking."""
     config, store = _brand(brand), _store()
-    found, errors, cost = sense.collect(config)
-    for error in errors:
-        typer.echo(f"Search failed: {error}", err=True)
-    if len(errors) == len(config.searches):
-        _fail("Every search failed, so this is not a quiet week.")
-    new = store.unseen(brand, found)
-    labelled, errors, price = jev.triage(config, new)
-    for error in errors:
-        typer.echo(f"Triage failed: {error}", err=True)
-    if new and not labelled:
-        _fail("Every triage failed. Nothing was saved, so the next scan will look again.")
-    store.add_signals(brand, labelled)
-    kept = sum(map(jev.worth_reading, labelled))
-    typer.echo(f"{len(labelled)} new signals, {kept} worth reading. ${(cost + price) / 1e6:.4f}")
+    try:
+        brain.scan(brand, config, store, typer.echo)
+    except brain.FAILURES as error:
+        _fail(str(error))
 
 
 @app.command()
 def brief(brand: BrandName) -> None:
-    """Print, as JSON, everything a writer needs to form a judgment."""
-    config, store, as_of = _brand(brand), _store(), now()
-    unread = store.unread(brand, as_of)
-    kept = [s for s in unread if jev.worth_reading(s)]
-    room = store.room(brand, config.max_moves_per_week)
-    packet = report.brief(
-        config,
-        store.beliefs(brand, config),
-        kept,
-        len(unread) - len(kept),
-        store.moves(brand),
-        store.belief_log(brand),
-        room,
-        as_of.isoformat(),
-    )
-    typer.echo(json.dumps(packet, indent=1, ensure_ascii=False))
+    """Print, as JSON, everything needed to form a judgment."""
+    typer.echo(json.dumps(brain.brief(brand, _brand(brand), _store()), indent=1))
 
 
 @app.command()
-def schema() -> None:
-    """Print the JSON shape that submit accepts."""
-    typer.echo(json.dumps(Read.model_json_schema(), indent=1))
+def guide() -> None:
+    """Print how to think, and the JSON shape that submit accepts."""
+    typer.echo(f"{think.guide()}\n{json.dumps(Read.model_json_schema())}")
 
 
 @app.command()
@@ -119,28 +150,22 @@ def submit(
     brand: BrandName,
     file: Annotated[typer.FileText, typer.Argument(help="Read as JSON, or - for stdin")],
 ) -> None:
-    """Check a Read, weigh its moves and save it. Nothing is saved if a rule is broken."""
+    """Check and save a judgment. Nothing is saved if a rule is broken."""
     config, store = _brand(brand), _store()
     try:
         read = Read.model_validate_json(file.read())
+        before = store.beliefs(brand, config)
+        moves = brain.submit(brand, config, store, read)
     except ValidationError as error:
         _fail(str(error))
-    signals = [s for s in store.unread(brand, read.as_of) if jev.worth_reading(s)]
-    if not signals:
-        _fail("There is nothing unread as of that brief. Run 'brandos brief' again.")
-    before = store.beliefs(brand, config)
-    room = store.room(brand, config.max_moves_per_week)
-    try:
-        moves, cost = judge(read, brand, config, before, signals, room)
-    except Rejected as error:
-        _fail(f"Not saved. Fix these and submit again:\n{error}")
-    except TregError as error:
-        _fail(f"Not saved. Jev could not be reached: {error}")
-    store.add_read(brand, read, moves)
-    typer.echo(report.render_read(read, before) + "\n")
+    except brain.FAILURES as error:
+        _fail(f"Not saved.\n{error}")
+    typer.echo(report.render_read(read, before))
     for move in moves:
-        typer.echo(report.render(move, store.evidence(move), before[move.belief].claim) + "\n")
-    typer.echo(f"Saved. Checks cost ${cost / 1e6:.4f}.", err=True)
+        typer.echo("\n" + _show(store, move))
+
+
+# Decisions
 
 
 @app.command()
@@ -173,27 +198,24 @@ def show(move_id: MoveId) -> None:
     """Show one move in full."""
     store = _store()
     try:
-        move = store.move(move_id)
+        typer.echo(_show(store, store.move(move_id)))
     except StoreError as error:
         _fail(str(error))
-    typer.echo(report.render(move, store.evidence(move), _claim(move)))
 
 
 @app.command()
 def decide(
     move_id: MoveId,
     verdict: Annotated[Verdict, typer.Argument(help="yes, no, or edit if you changed it")],
-    why: Annotated[str, typer.Option(help="Your reason. Later judgments learn from it")],
+    why: Annotated[str, typer.Option(help="Your reason, or what to change")],
     known: Annotated[bool, typer.Option("--known", help="You already knew this")] = False,
 ) -> None:
-    """Record a person's decision."""
+    """Record a person's decision. A yes or edit queues the work."""
     try:
         move = _store().decide(move_id, STATUS[verdict], why, known)
     except StoreError as error:
         _fail(str(error))
     typer.echo(f"{move.status.capitalize()}. Review on {move.review_on}.")
-    if verdict is Verdict.yes:
-        typer.echo(f"\nHand this to {move.owner}:\n{move.handoff}")
 
 
 @app.command()
@@ -240,6 +262,10 @@ def believe(
 
 @app.command()
 def stats(brand: BrandName) -> None:
-    """Show whether moves are changing decisions."""
-    for name, value in report.scorecard(_store().moves(brand)).items():
+    """Show whether this is changing decisions, and what it costs."""
+    store = _store()
+    for name, value in report.scorecard(store.moves(brand)).items():
         typer.echo(f"{name.replace('_', ' '):<15} {'none yet' if value is None else value}")
+    drafts = Counter(job.status for job in store.jobs(brand))
+    typer.echo(f"{'drafts used':<15} {drafts['used']} of {drafts['used'] + drafts['dropped']}")
+    typer.echo(f"{'cost, 30 days':<15} ${store.spent(brand, 30):.2f}")

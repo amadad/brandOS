@@ -1,4 +1,4 @@
-"""The nouns: Brand, Belief, Signal, Read, Move."""
+"""The nouns: Brand, Belief, Signal, Read, Move, Work."""
 
 from __future__ import annotations
 
@@ -12,6 +12,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 Status = Literal["proposed", "accepted", "edited", "declined"]
 Outcome = Literal["worked", "mixed", "failed", "unclear"]
+Channel = Literal["news", "talk", "reviews", "ads", "demand", "prices"]
+Kind = Literal["document", "design", "vendors"]
+Effect = Literal["helped", "unmoved", "put off"]
 Probability = Field(ge=0.02, le=0.98)
 
 
@@ -31,6 +34,18 @@ class Belief(Strict):
     if_wrong: str  # What the brand would have to change
 
 
+class Watch(Strict):
+    """What to listen to."""
+
+    news: list[str] = Field(min_length=1)  # Search terms
+    talk: dict[str, str] = Field(default_factory=dict)  # Subreddit -> search terms
+    ads: list[str] = Field(default_factory=list)  # Facebook and Instagram ad search terms
+    # Name -> trustpilot:www.example.com or appstore:123456
+    reviews: dict[str, str] = Field(default_factory=dict)
+    demand: list[str] = Field(default_factory=list)  # Google search terms
+    prices: dict[str, str] = Field(default_factory=dict)  # Name -> US stock or fund symbol
+
+
 class Brand(Strict):
     """The criteria for judgment, and where to look."""
 
@@ -42,11 +57,16 @@ class Brand(Strict):
     priorities: list[str] = Field(min_length=1)
     beliefs: dict[str, Belief] = Field(min_length=1)
     owners: dict[str, str] = Field(min_length=1)  # name -> what they decide
-    searches: list[str] = Field(min_length=1)
+    watch: Watch
+    journey: dict[str, str] = Field(default_factory=dict)  # touchpoint -> what happens there
+    people: dict[str, str] = Field(default_factory=dict)  # simulated customer -> who they are
+    facts: list[str] = Field(default_factory=list)  # Costs, suppliers, limits
     country: str = "US"
     language: str = "en"
     max_moves_per_week: int = Field(default=3, ge=1)
     lookback_days: int = Field(default=14, ge=1)
+    live: bool = False  # When false, messages are written but never sent
+    daily_budget: float = Field(default=1.0, gt=0)  # Dollars, for unattended runs
 
     def criteria(self) -> dict:
         """What a judge needs to know, without the machinery."""
@@ -66,12 +86,14 @@ class Triage(BaseModel):
     fresh: float
     fit: float
     beliefs: dict[str, str] = Field(default_factory=dict)  # belief id -> supports or weakens
+    touchpoint: str | None = None  # From the brand's journey, or "gap" for one it misses
 
 
 class Signal(BaseModel):
     """Something that happened outside the brand."""
 
     id: str
+    channel: Channel = "news"
     title: str
     text: str
     url: str
@@ -123,6 +145,11 @@ class Draft(Strict):
     why: str = Field(description="Why this option beats the others, including waiting")
     against: str = Field(description="The best case that this move is a mistake")
     handoff: str = Field(description="A prompt or draft the owner can use at once after saying yes")
+    work: Kind = Field(
+        default="document",
+        description="What the handoff asks for: a document of any sort, visual design concepts, "
+        "or a shortlist of vendors",
+    )
     owner: str
     decide_in_days: int = Field(gt=0)
     forecast: Forecast
@@ -134,6 +161,9 @@ class Read(Strict):
     as_of: datetime = Field(description="Copied from the brief")
     pattern: str = Field(description="What the signals add up to that no single one shows")
     blind_spot: str = Field(description="What they suggest the current beliefs do not cover")
+    overlooked: str = Field(
+        default="", description="A moment in the customer's journey nobody is watching, if any"
+    )
     shifts: list[Shift] = Field(default_factory=list)
     moves: list[Draft] = Field(default_factory=list)
     passed_over: str = Field(description="What was left out, and why")
@@ -153,6 +183,14 @@ class Weight(BaseModel):
         return min(self.if_right, self.if_wrong)
 
 
+class Reaction(Strict):
+    """How a simulated customer takes a move. Imagined, never research."""
+
+    who: str
+    effect: Effect
+    says: str
+
+
 class Move(Draft):
     """A proposed move, how it weighed up, and what people did about it."""
 
@@ -162,6 +200,7 @@ class Move(Draft):
     confidence: float  # In the belief, when the move was weighed
     weights: list[Weight]
     flags: list[str] = Field(default_factory=list)
+    reactions: list[Reaction] = Field(default_factory=list)
     status: Status = "proposed"
     decided_at: datetime | None = None
     reason: str | None = None
@@ -184,3 +223,23 @@ class Move(Draft):
         """The option that weighs best at the current level of confidence."""
         scores = [w.on_balance(self.confidence) for w in self.weights]
         return scores.index(max(scores))
+
+
+class Job(BaseModel):
+    """Work queued by an approved move."""
+
+    move_id: str
+    brand: str
+    owner: str
+    kind: Kind
+    status: Literal["queued", "ready", "used", "dropped"] = "queued"
+    path: str | None = None
+
+
+class Message(BaseModel):
+    """Something to tell an owner. The key stops it being said twice."""
+
+    key: str
+    owner: str
+    text: str
+    sent: bool = False

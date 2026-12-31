@@ -1,0 +1,447 @@
+{
+ "trustpilot": {
+  "rows": [
+   {
+    "review_id": "trustpilot-0",
+    "rating": 5,
+    "title": "Title removed",
+    "text": "Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. ",
+    "url": "https://www.trustpilot.com/reviews/0",
+    "date": "2026-12-30T18:41:13.000Z"
+   },
+   {
+    "review_id": "trustpilot-1",
+    "rating": 1,
+    "title": "Title removed",
+    "text": "Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. ",
+    "url": "https://www.trustpilot.com/reviews/1",
+    "date": "2026-12-29T23:12:23.000Z"
+   },
+   {
+    "review_id": "trustpilot-2",
+    "rating": 3,
+    "title": "Title removed",
+    "text": "Too short",
+    "url": "https://www.trustpilot.com/reviews/2",
+    "date": "2026-12-29T21:46:19.000Z"
+   }
+  ]
+ },
+ "appstore": {
+  "reviews": [
+   {
+    "id": "appstore-0",
+    "rating": 3,
+    "title": "Title removed",
+    "text": "Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. ",
+    "review_date": "Dec 29, 2026"
+   },
+   {
+    "id": "appstore-1",
+    "rating": 4,
+    "title": "Title removed",
+    "text": "Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. Review text removed for privacy. ",
+    "review_date": "Dec 29, 2026"
+   },
+   {
+    "id": "appstore-2",
+    "rating": 1,
+    "title": "Title removed",
+    "text": "Too short",
+    "review_date": "Dec 29, 2026"
+   }
+  ]
+ },
+ "ads": {
+  "rows": [
+   {
+    "ad_url": "https://www.facebook.com/ads/library/?id=2918462545025755",
+    "page_name": "SYNERGY HomeCare",
+    "title": "Find balance, not burnout",
+    "body": "Between school runs, work deadlines, and caring for your parents, your schedule is overflowing. SYNERGY HomeCare offers flexible, professional care services designed to fit your family’s needs. Let us handle the ​​details​​ so you can focus on what matters most—quality time with those you love. \n\n👉 Discover ​​in-home care​​ options now",
+    "start_date": "2026-04-07T07:00:00Z"
+   },
+   {
+    "ad_url": "https://www.facebook.com/ads/library/?id=1706364970515655",
+    "page_name": "SYNERGY HomeCare",
+    "title": "Compassionate in-home care",
+    "body": "SYNERGY HomeCare offers in-home care for all ages and abilities, ensuring comfort and confidence at home. Call now to learn more!",
+    "start_date": "2026-04-07T07:00:00Z"
+   },
+   {
+    "ad_url": "https://www.facebook.com/ads/library/?id=2129692891055714",
+    "page_name": "CareScout",
+    "title": "Caregiving relief is here",
+    "body": "To every caregiver who decided the homemade pie didn't need to be homemade this year: we see you. Caring for aging parents means there's already plenty on your plate, so consider this permission to take the shortcut, skip a tradition, and save a little more time for what matters most. Here's to making more memories, not more work. CareScout is here with guidance, tools, and support to help lighten the load.",
+    "start_date": "2026-12-18T08:00:00Z"
+   }
+  ]
+ },
+ "demand": {
+  "output": {
+   "series": [
+    {
+     "data": [
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        7
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        3
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        2
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        9
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        2
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        7
+       ]
+      },
+      {
+       "values": [
+        3
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        2
+       ]
+      },
+      {
+       "values": [
+        3
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        3
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        6
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        5
+       ]
+      },
+      {
+       "values": [
+        4
+       ]
+      },
+      {
+       "values": [
+        7
+       ]
+      },
+      {
+       "values": [
+        19
+       ]
+      },
+      {
+       "values": [
+        100
+       ]
+      },
+      {
+       "values": [
+        67
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "prices": {
+  "output": {
+   "bars": [
+    {
+     "date": "2026-11-25T00:00:00.000Z",
+     "close": 101.38
+    },
+    {
+     "date": "2026-11-27T00:00:00.000Z",
+     "close": 100.98
+    },
+    {
+     "date": "2026-11-30T00:00:00.000Z",
+     "close": 100.51
+    },
+    {
+     "date": "2026-12-01T00:00:00.000Z",
+     "close": 100.19
+    },
+    {
+     "date": "2026-12-02T00:00:00.000Z",
+     "close": 100.0
+    },
+    {
+     "date": "2026-12-03T00:00:00.000Z",
+     "close": 99.75
+    },
+    {
+     "date": "2026-12-04T00:00:00.000Z",
+     "close": 99.9331
+    },
+    {
+     "date": "2026-12-07T00:00:00.000Z",
+     "close": 100.3
+    },
+    {
+     "date": "2026-12-08T00:00:00.000Z",
+     "close": 100.25
+    },
+    {
+     "date": "2026-12-09T00:00:00.000Z",
+     "close": 100.47
+    },
+    {
+     "date": "2026-12-10T00:00:00.000Z",
+     "close": 99.21
+    },
+    {
+     "date": "2026-12-11T00:00:00.000Z",
+     "close": 99.48
+    },
+    {
+     "date": "2026-12-14T00:00:00.000Z",
+     "close": 99.14
+    },
+    {
+     "date": "2026-12-15T00:00:00.000Z",
+     "close": 99.35
+    },
+    {
+     "date": "2026-12-16T00:00:00.000Z",
+     "close": 98.46
+    },
+    {
+     "date": "2026-12-17T00:00:00.000Z",
+     "close": 99.0
+    },
+    {
+     "date": "2026-12-18T00:00:00.000Z",
+     "close": 98.44
+    },
+    {
+     "date": "2026-12-21T00:00:00.000Z",
+     "close": 98.72
+    },
+    {
+     "date": "2026-12-22T00:00:00.000Z",
+     "close": 98.79
+    },
+    {
+     "date": "2026-12-23T00:00:00.000Z",
+     "close": 98.51
+    },
+    {
+     "date": "2026-12-24T00:00:00.000Z",
+     "close": 98.87
+    },
+    {
+     "date": "2026-12-28T00:00:00.000Z",
+     "close": 98.49
+    },
+    {
+     "date": "2026-12-29T00:00:00.000Z",
+     "close": 98.1
+    },
+    {
+     "date": "2026-12-30T00:00:00.000Z",
+     "close": 97.81
+    }
+   ]
+  }
+ }
+}

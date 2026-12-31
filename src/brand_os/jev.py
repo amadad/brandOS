@@ -13,6 +13,7 @@ WORKERS = 8
 
 KEEP_FIT = 1.5
 KEEP_FRESH = 0.5
+KEEP_VOICE = 0.8  # Customers rarely speak in terms of strategy, so they get a lower bar
 SURE = 0.6
 OVERCLAIM = 0.4
 
@@ -31,6 +32,7 @@ TRIAGE = {
             "buyer": "Organizations changing what they buy, offer or need",
             "research": "A study, survey or dataset",
             "incident": "A breach, lawsuit, harm or public controversy",
+            "customer": "People describing their own experience, need or complaint",
             "other": "Advice, promotion, a profile, background, or none of these",
         },
     },
@@ -92,6 +94,16 @@ def bearing(claim: str, subject: str = "signal") -> dict:
 
 def _triage(brand: Brand, signal: Signal) -> tuple[Signal, int]:
     questions = TRIAGE | {f"belief:{i}": bearing(b.claim) for i, b in brand.beliefs.items()}
+    if brand.journey:
+        questions["touchpoint"] = {
+            "type": "choice",
+            "instructions": "Which moment in the customer's experience is `signal` about?",
+            "criteria": brand.journey
+            | {
+                "gap": "A moment that matters to these customers but fits none of the others",
+                "none": "Not about anything customers go through",
+            },
+        }
     state = {
         "today": f"{now():%Y-%m-%d}",
         "brand": brand.criteria(),
@@ -103,12 +115,15 @@ def _triage(brand: Brand, signal: Signal) -> tuple[Signal, int]:
         for name, a in answers.items()
         if name.startswith("belief:") and a["choice"] != "neither" and a["confidence"] >= SURE
     }
+    place = answers.get("touchpoint", {}).get("choice")
     triage = Triage(
         kind=answers["kind"]["choice"],
         standing=answers["standing"]["choice"],
-        fresh=answers["fresh"]["noul"],
+        # Other channels carry their own dates or measured changes, so code has checked them
+        fresh=answers["fresh"]["noul"] if signal.channel == "news" else 1.0,
         fit=answers["fit"]["score"],
         beliefs=sides,
+        touchpoint=None if place in (None, "none") else place,
     )
     return signal.model_copy(update={"triage": triage}), micro
 
@@ -130,9 +145,19 @@ def triage(brand: Brand, signals: list[Signal]) -> tuple[list[Signal], list[str]
 
 
 def worth_reading(signal: Signal) -> bool:
-    """Fresh, and either bears on a priority or moves a belief."""
+    """Fresh, and bears on a priority, moves a belief or speaks from the customer's journey."""
     t = signal.triage
-    return t is not None and t.fresh >= KEEP_FRESH and (t.fit >= KEEP_FIT or bool(t.beliefs))
+    if t is None or t.fresh < KEEP_FRESH:
+        return False
+    voice = signal.channel in ("talk", "reviews") and t.touchpoint is not None
+    return t.fit >= (KEEP_VOICE if voice else KEEP_FIT) or bool(t.beliefs)
+
+
+def forget_strangers(signal: Signal) -> Signal:
+    """Keep no words from people whose posts turned out not to matter, only that we saw them."""
+    if signal.channel not in ("talk", "reviews") or worth_reading(signal):
+        return signal
+    return signal.model_copy(update={"title": "Not kept", "text": "", "url": ""})
 
 
 def check_shift(belief: Belief, up: bool, quotes: list[str]) -> tuple[list[str], int]:

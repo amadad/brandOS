@@ -1,38 +1,36 @@
 # Brand OS
 
-**Know when a brand's strategy stops being true.**
+An agent that watches the world for a brand and lines up what to do next.
 
-Every brand strategy rests on beliefs about customers, rivals and the world. They get written into
-a deck and rarely checked again. Brand OS writes them down as claims that could be wrong, tests
-them against the news, and proposes a few moves when something shifts. A person decides. Reality
-keeps score.
+You tell it what the brand stands for, what it is trying to do and what it is betting on. It
+listens to news, customers, rivals and markets, works out what a change means, and sends you a
+short message when something is worth deciding. You answer yes, no or change. If yes, it drafts the
+work. Later it checks whether it was right.
 
-For example, a small software brand might hold this belief:
-
-> Small teams will pay for several focused tools over one platform. **60% confident.**
-> If wrong: sell integrations with the big platforms instead of against them.
-
-News that supports or weakens it moves the number, with the quote that moved it. A move then bets on
-the belief, and says what happens if the belief is wrong.
-
-It does not write content or keep it on-brand. It is an early, working command line tool, and
-its value to a brand is not yet proven. See [VISION.md](VISION.md).
+The idea is described in Mark Kingsley's *Brands in the Age of AI* (Rockport, 2025). This is an
+early version. It works, but its value to a brand is not yet proven. See [VISION.md](VISION.md).
 
 ## How it works
 
 ```
-find news  ->  filter  ->  judge  ->  check and weigh  ->  person decides  ->  reality scores it
-  Treg          Jev      your agent     Jev and code                                |
-                              ^------- beliefs, reasons, missed forecasts ----------'
+listen -> filter -> think -> simulated customers -> check and weigh -> message -> you decide
+ Treg      Jev      Claude        react               Jev and code                    |
+   ^                                                                                  v
+   '------------- beliefs, reasons, results <- was it right? <- you use it <- it drafts the work
 ```
 
-Your coding agent does the thinking, so there is no second model to pay for. Jev, a small model
-that only answers typed questions, handles the cheap repeated judgments. SQLite keeps the record.
+- **Listens** to news, chosen subreddits, reviews, Facebook and Instagram ads, Google search demand
+  and stock or currency prices.
+- **Thinks** about what separate events mean together, which of the brand's beliefs they strengthen
+  or weaken, and which moments in the customer's journey nobody is watching.
+- **Proposes** at most a few moves a week. Each says what happens if the belief behind it is right
+  or wrong, argues against itself, and makes a forecast.
+- **Drafts** documents, design concepts with first sketches, or a shortlist of vendors.
 
 ## Set up
 
-Needs Python 3.11+, [uv](https://docs.astral.sh/uv/) and the [Treg](https://treg.to) command line,
-signed in with a balance.
+Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), [Claude Code](https://claude.com/claude-code)
+signed in, and the [Treg](https://treg.to) command line signed in with a balance.
 
 ```bash
 uv tool install --editable .
@@ -40,48 +38,65 @@ mkdir -p ~/.brand-os/brands
 cp examples/brand.yml ~/.brand-os/brands/acme.yml   # then edit every line
 ```
 
-Give your agent [`skills/brand-os`](skills/brand-os/SKILL.md) and ask for a brand read.
+## Use
 
-## Commands
+```bash
+brandos run acme                       # one full pass
+brandos outbox acme                    # what it wants to tell you
+brandos answer acme "yes"              # or "no, wrong quarter" or "change: only the small plan"
+brandos work acme                      # draft what you approved
+```
+
+Later it asks whether its forecast came true. Answer in the same way, for example
+`happened worked, two pilots signed`.
 
 | Command | What it does |
 | --- | --- |
-| `scan BRAND` | Find and filter news |
-| `brief BRAND` | Print what a writer needs, as JSON |
-| `schema`, `submit BRAND FILE` | Show the shape of a Read; check, weigh and save one |
-| `moves BRAND`, `show ID` | See what is waiting |
-| `decide ID yes\|no\|edit --why` | Record a decision |
-| `review ID RESULT --came-true\|--did-not --happened` | Record what happened |
+| `moves BRAND`, `show ID` | See every open move, or one in full |
 | `beliefs BRAND`, `believe BRAND BELIEF 0.4 --why` | See the bets, or overrule one |
-| `stats BRAND` | See whether this is changing decisions |
+| `decide`, `review` | Record a decision or result without a message |
+| `stats BRAND` | See whether it is changing decisions, and what it costs |
+| `scan`, `brief`, `guide`, `submit` | Let your own agent do the thinking. See [the skill](skills/brand-os/SKILL.md) |
+
+## Turning it on
+
+It is off by default: nothing is scheduled and nothing is sent. To turn it on for a brand:
+
+1. Set `live: true` in the brand file.
+2. Set `BRANDOS_SEND` to a command that delivers a message. It gets the text on standard input and
+   the owner's name in `BRANDOS_TO`.
+3. Pass replies to `brandos answer BRAND "..."`. Check first that they come from the owner.
+4. Run `brandos run BRAND` each morning with any scheduler.
+
+A quiet day sends nothing. A failed run always says so. Each run stops once `daily_budget` is spent.
 
 ## What it checks
 
-- A result dated older than the lookback window by its own page is dropped, whatever the search
-  index says.
-- Quotes must be in the source. The source must support the change described.
-- A belief moves at most 0.15 per read, and only if a quote pushes it that way.
-- Every move includes waiting, a real owner, a case against it and a forecast.
-- Each option is weighed by what it leads to if the belief is right and if it is wrong, times
-  confidence in the belief. If another option weighs better, the move says so.
+- Quotes must be in the source, and the source must support the change described.
+- A belief moves at most 0.15 at a time, or 0.05 on a single source, and only if a quote pushes it
+  that way.
+- Every move includes waiting. If another option weighs better than the one recommended, it says so.
 - Moves that rest on an allegation, opinion, snippets or a single source are marked.
-- If every search fails, the scan fails. It never reports a quiet week by mistake.
+- News dated older than the lookback window by its own page is dropped.
+- The model that reads outside text has no tools, so a hostile article cannot make it act.
 
-These checks catch mistakes; they do not prove a source is right. Jev misses some overclaims and
-some real evidence, and its weights are rough. Open the links before acting.
+These checks catch mistakes; they do not prove a source is right. Simulated customers are imagined,
+not research. Open the links before acting.
 
-## Data sent out
+## Privacy
 
-Search terms go to Treg's news provider. The brand's description, priorities and beliefs, article
-text and proposed moves go to Jev through Treg. The brief, including past decisions, goes to
-whichever agent you use.
+Your brand file, record and drafts stay in `~/.brand-os`, outside this repository. Search terms go to
+Treg and its providers. The brand's description, signals and moves go to Jev through Treg and to
+Claude. Private facts in the brand file go to Claude.
+
+Names of people who post or review are never stored as a field, though a post may mention someone.
+Posts and reviews that turn out not to matter are not kept.
 
 ## Cost
 
-About $0.001 a search and $0.0001 a signal. The first scan with nine searches and 80 signals cost
-$0.016.
-
-`BRANDOS_HOME` changes where brand files and the record live. The default is `~/.brand-os`.
+In first tests a pass with new things to think about cost about $0.20 at list price, most of it for
+Claude. A pass with nothing worth reading cost about $0.02. A document draft cost about $0.05, and
+each design sketch $0.03.
 
 ## License
 
