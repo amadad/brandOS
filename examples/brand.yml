@@ -1,0 +1,38 @@
+# Copy to ~/.brand-os/brands/<name>.yml and replace every line.
+# Moves are judged against this file, so be specific.
+
+name: Acme
+promise: Developer tools that get out of the way.
+audience: Engineering leads at small software companies.
+
+stands_for:
+  - Plain documentation over clever marketing
+  - Working offline
+
+# Hard limits. A move that crosses one should never be proposed.
+never:
+  - Attack a competitor by name
+
+# What you are trying to do this quarter.
+priorities:
+  - Win teams leaving bloated all-in-one platforms
+
+# What you are betting on that the world could prove wrong. News moves the confidence.
+beliefs:
+  focus-wins:
+    claim: Small teams will pay for several focused tools over one platform.
+    confidence: 0.6
+    if_wrong: Sell integrations with the big platforms instead of against them.
+
+# Who decides what. Every move goes to one of these.
+owners:
+  Founder: positioning, partnerships and pricing
+  Marketing: content, launches and community
+
+# News searches, about $0.001 each. Cover rivals, buyers, rules and culture.
+searches:
+  - developer tools pricing change
+  - engineering teams leaving all-in-one platforms
+
+max_moves_per_week: 3
+lookback_days: 14
