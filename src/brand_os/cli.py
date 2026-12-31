@@ -1,4 +1,4 @@
-"""Turn outside change into a few brand decisions worth making."""
+"""Know when a brand's strategy stops being true."""
 
 from __future__ import annotations
 

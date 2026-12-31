@@ -1,12 +1,18 @@
 # Vision
 
-Brand OS is the judgment at the center of a brand. It watches the world, holds a view of it,
-changes its mind when the evidence does, and brings people a few decisions worth making.
+Know when a brand's strategy stops being true.
+
+Brand OS holds the beliefs a brand strategy rests on, tests them against the world, and brings
+people a few decisions worth making when one starts to give.
 
 ## Why
 
-Signals are plentiful and content is cheap. Judgment is scarce: what separate events mean
-together, which of our bets they threaten, what happens next, and what to do about it.
+A strategy is a set of bets. It is usually written once, presented, and left alone while the world
+moves. By the time results show that a bet was wrong, the money is spent.
+
+Investors already work another way: they write down why they own something and watch for evidence
+that the reason has broken. Brands rarely do. News is plentiful and content is cheap. What is
+scarce is knowing which bet a change threatens, and what to do about it.
 
 The idea is described in Mark Kingsley's *Brands in the Age of AI* (Rockport, 2025): an agent
 that takes in what is publicly known, proposes actions, and leaves approval to people "armed
@@ -26,7 +32,8 @@ Reality then scores it. Decisions, reasons and missed forecasts go into the next
 
 ## Who it serves
 
-1. Strategy leads at small agencies, who cover several brands.
+1. Strategy leads at small agencies, who must keep several clients' strategies honest after the
+   deck is delivered.
 2. Founder-led brands with no strategy team.
 3. Later, larger companies, with moves routed to department leads.
 
@@ -41,11 +48,15 @@ Reality then scores it. Decisions, reasons and missed forecasts go into the next
 
 ## What it is not
 
-A dashboard, a content generator, a publisher or a social listening archive. Accepted moves can
-become briefs for [agentcy](https://github.com/SCTY-Inc/agentcy-cli), which handles production.
+A brand guideline system, a content generator, a dashboard, a social listening archive or a panel
+of simulated customers. Many tools do those jobs. Accepted moves can become briefs for
+[agentcy](https://github.com/SCTY-Inc/agentcy-cli), which handles production.
 
 ## What must be proven
 
-One brand, four weeks, at most three moves a week. Stop or rethink if the person rarely acts on
-moves, already knew most of them, or if forecasts do no better than a coin flip (a forecast
-error of 0.25). `brandos stats` counts all three.
+First, that someone wants it: at least two of five agency strategy leads ask to run it on a real
+client. Until then, add no features.
+
+Then, that it works: one brand, four weeks, at most three moves a week. Stop or rethink if the
+person rarely acts on moves, already knew most of them, or if forecasts do no better than a coin
+flip (a forecast error of 0.25). `brandos stats` counts all three.

@@ -1,7 +1,24 @@
 # Brand OS
 
-The judgment between news and a brand decision. It holds what a brand believes, tests that
-against the world, and proposes a few moves for a person to decide. See [VISION.md](VISION.md).
+**Know when a brand's strategy stops being true.**
+
+Every brand strategy rests on beliefs about customers, rivals and the world. They get written into
+a deck and rarely checked again. Brand OS writes them down as claims that could be wrong, tests
+them against the news, and proposes a few moves when something shifts. A person decides. Reality
+keeps score.
+
+For example, a small software brand might hold this belief:
+
+> Small teams will pay for several focused tools over one platform. **60% confident.**
+> If wrong: sell integrations with the big platforms instead of against them.
+
+News that supports or weakens it moves the number, with the quote that moved it. A move then bets on
+the belief, and says what happens if the belief is wrong.
+
+It does not write content or keep it on-brand. It is an early, working command line tool, and
+its value to a brand is not yet proven. See [VISION.md](VISION.md).
+
+## How it works
 
 ```
 find news  ->  filter  ->  judge  ->  check and weigh  ->  person decides  ->  reality scores it

@@ -1,7 +1,7 @@
 [project]
 name = "brand-os"
 version = "0.3.0"
-description = "The judgment between news and a brand decision"
+description = "Know when a brand's strategy stops being true"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}

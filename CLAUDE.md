@@ -1,6 +1,6 @@
 # Brand OS
 
-Read `VISION.md` first. Beliefs, Reads and Moves are the units. Brand OS proposes and records; it
+Read `VISION.md` first, including what must be proven before adding features. Beliefs, Reads and Moves are the units. Brand OS proposes and records; it
 never acts. To run a read, use `skills/brand-os`.
 
 | File | Job |
