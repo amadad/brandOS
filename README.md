@@ -47,8 +47,9 @@ brandos answer acme "yes"              # or "no, wrong quarter" or "change: only
 brandos work acme                      # draft what you approved
 ```
 
-Later it asks whether its forecast came true. Answer in the same way, for example
-`happened worked, two pilots signed`.
+When a draft is ready it asks whether you used it: answer `used` or `dropped`. Later it asks whether
+its forecast came true: answer `happened` or `didnt`, then how the move went, for example
+`happened worked, two pilots signed`. Add the move's id if more than one is waiting.
 
 | Command | What it does |
 | --- | --- |
@@ -68,7 +69,17 @@ It is off by default: nothing is scheduled and nothing is sent. To turn it on fo
 3. Pass replies to `brandos answer BRAND "..."`. Check first that they come from the owner.
 4. Run `brandos run BRAND` each morning with any scheduler.
 
-A quiet day sends nothing. A failed run always says so. Each run stops once `daily_budget` is spent.
+A day with nothing to say sends nothing. A failed run says so, once a day. `daily_budget` is checked
+before each run and while thinking. Drafting and commands you run by hand can go past it.
+
+## Settings
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BRANDOS_HOME` | `~/.brand-os` | Where brand files, the record and drafts live |
+| `BRANDOS_THINKER` | `opus` | Claude model that judges |
+| `BRANDOS_WORKER` | `sonnet` | Claude model that drafts and plays simulated customers |
+| `BRANDOS_SEND` | none | Command that delivers messages |
 
 ## What it checks
 

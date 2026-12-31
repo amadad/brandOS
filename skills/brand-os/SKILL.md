@@ -12,7 +12,10 @@ description: Watch the world for a brand and line up decisions with the brandos 
 2. `brandos outbox BRAND` shows what it wants to say. Give the owner the pattern and each move, with
    its flags. `brandos show ID` has the evidence.
 3. Record the owner's answer in their words: `brandos answer BRAND "no, wrong quarter [ID]"`.
-4. After a yes or change, `brandos work BRAND` drafts the work. Read it before passing it on.
+4. After a yes or change, `brandos work BRAND` drafts the work. Read it before passing it on. Later,
+   record `used` or `dropped` with `brandos answer`.
+5. `brandos beliefs BRAND` shows the bets and why they moved. Use `brandos believe` only when the owner
+   overrules one. `brandos stats BRAND` shows whether any of this is helping.
 
 ## When you do the thinking
 
