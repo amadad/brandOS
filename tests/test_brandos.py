@@ -298,16 +298,6 @@ def test_submit_refuses_a_read_with_nothing_behind_it(store, tmp_path):
     assert "nothing unread" in result.output
 
 
-def test_backup_can_be_opened(signals, store, tmp_path):
-    store.add_signals("acme", signals)
-    (tmp_path / "copy").mkdir()
-    result = CliRunner().invoke(app, ["backup", str(tmp_path / "copy")])
-    assert result.exit_code == 0, result.output
-    [day] = (tmp_path / "copy").iterdir()
-    assert (day / "brands/acme.yml").is_file()
-    assert len(Store(day / "brandos.db").unread("acme", now())) == 2
-
-
 def test_scan_fails_loudly_when_every_search_fails(store, tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path))  # treg cannot be found
     result = CliRunner().invoke(app, ["scan", "acme"])

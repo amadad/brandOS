@@ -4,9 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
-import subprocess
-import tempfile
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -246,19 +243,3 @@ def stats(brand: BrandName) -> None:
     """Show whether moves are changing decisions."""
     for name, value in report.scorecard(_store().moves(brand)).items():
         typer.echo(f"{name.replace('_', ' '):<15} {'none yet' if value is None else value}")
-
-
-@app.command()
-def backup(
-    target: Annotated[str, typer.Argument(help="A folder, or host:folder over SSH")],
-) -> None:
-    """Copy brand files and the database somewhere else, dated by day."""
-    with tempfile.TemporaryDirectory() as folder:
-        day = Path(folder) / f"{now():%Y-%m-%d}"
-        shutil.copytree(_home() / "brands", day / "brands")
-        _store().snapshot(day / "brandos.db")
-        command = ["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ClearAllForwardings=yes"]
-        done = subprocess.run([*command, str(day), target])
-    if done.returncode:
-        _fail(f"Backup to {target} failed.")
-    typer.echo(f"Backed up to {target}/{day.name}")

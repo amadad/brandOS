@@ -37,7 +37,6 @@ Give your agent [`skills/brand-os`](skills/brand-os/SKILL.md) and ask for a bran
 | `review ID RESULT --came-true\|--did-not --happened` | Record what happened |
 | `beliefs BRAND`, `believe BRAND BELIEF 0.4 --why` | See the bets, or overrule one |
 | `stats BRAND` | See whether this is changing decisions |
-| `backup FOLDER` or `backup HOST:FOLDER` | Copy the record, dated by day |
 
 ## What it checks
 

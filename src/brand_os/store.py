@@ -165,8 +165,3 @@ class Store:
         move.outcome, move.forecast_came_true, move.happened = outcome, came_true, happened
         move.reviewed_at = now()
         return self._save(move)
-
-    def snapshot(self, target: Path) -> None:
-        """Copy the database safely, even while it is in use."""
-        with closing(self._connect()) as db, closing(sqlite3.connect(target)) as copy:
-            db.backup(copy)

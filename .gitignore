@@ -18,7 +18,6 @@ dist/
 build/
 *.egg-info/
 
-# Ralph Wiggum
-logs/ralph/
-state/
-*.tmp
+# Tool caches
+.pytest_cache/
+.ruff_cache/
